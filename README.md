@@ -1,4 +1,4 @@
-# 🎬 Release Day Radar
+# Release Day Radar
 ### Analysing YouTube Trailer Engagement, Audience Sentiment and Box-Office Performance
 
 **Case Study A | Data and Storytelling | Module 1**
@@ -392,10 +392,10 @@ The project was completed collaboratively by the following four team members.
 
 | Team Member | USN | Work Carried Out |
 |---|---|---|
-| [Member 1 Name] | [USN] | Box-office data collection, data cleaning, preprocessing and Excel validation. |
-| [Member 2 Name] | [USN] | YouTube Data API integration, trailer metadata collection and YouTube comment extraction. |
-| [Member 3 Name] | [USN] | YouTube comment sentiment analysis, PySpark processing of the IMDb dataset and data integration. |
-| [Member 4 Name] | [USN] | MySQL database design, ER diagram, SQL queries, analysis and project documentation. |
+| Rohit R Iyer      | 1RV23EC124 | Box-office data collection, data cleaning, preprocessing and Excel validation. |
+| Adi Subodh Redkar | 1RV23EC007 | YouTube Data API integration, trailer metadata collection and YouTube comment extraction. |
+| Priyansh          | 1RV23AI076 | YouTube comment sentiment analysis, PySpark processing of the IMDb dataset and data integration. |
+| Yash Sharma       | 1RV23AI121 | MySQL database design, ER diagram, SQL queries, analysis and project documentation. |
 
 All team members participated in project discussions, validation of results and preparation of the final submission.
 
