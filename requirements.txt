@@ -1,0 +1,10 @@
+# Release Day Radar - Python dependencies
+# Install with: python -m pip install -r requirements.txt
+
+pandas
+requests
+google-api-python-client
+pyspark
+mysql-connector-python
+vaderSentiment
+openpyxl

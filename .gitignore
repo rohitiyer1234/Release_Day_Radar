@@ -1,0 +1,36 @@
+
+# Python environment and cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Large IMDb corpus and downloads
+data/raw/aclImdb_v1.tar.gz
+data/raw/aclImdb_extracted/
+data/raw/imdb_reviews_raw.csv
+data/clean/imdb_reviews_clean.csv
+
+# Raw API responses
+data/raw/youtube_comment_responses.json
+data/raw/youtube_video_responses.json
+
+# Duplicate MySQL import copies
+data/mysql_import/
+
+# Temporary Excel files and logs
+~$*.xlsx
+*.log
+*.tmp
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
