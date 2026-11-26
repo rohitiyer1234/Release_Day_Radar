@@ -1,316 +1,419 @@
-# Release Day Radar
+# 🎬 Release Day Radar
+### Analysing YouTube Trailer Engagement, Audience Sentiment and Box-Office Performance
 
-**Case Study A -- Data and Storytelling**
+**Case Study A | Data and Storytelling | Module 1**
 
-Release Day Radar examines whether current YouTube trailer engagement
-and sampled audience-comment sentiment provide useful context for the
-opening three-day box-office performance of eight selected 2025 films.
+---
 
-> **Important interpretation note:** YouTube view and like counts are
-> cumulative values captured at collection time, after the films'
-> releases. They are not historical trailer-launch or opening-week
-> measurements. The analysis is descriptive and does not establish
-> causation or predictive power.
+## 1. Project Overview
 
-## Research question
+**Release Day Radar** is a data analysis project that investigates the relationship between online audience engagement and theatrical box-office performance.
 
-**Is current YouTube trailer engagement associated with the opening
-three-day India net collection of eight selected 2025 films, and what
-additional context is provided by sampled YouTube comment sentiment?**
+The project examines eight Hindi films released in 2025:
 
-## Films covered
+- Chhaava
+- Sky Force
+- Sikandar
+- Jaat
+- Kesari Chapter 2
+- Housefull 5
+- Sitaare Zameen Par
+- Saiyaara
 
-  Film ID   Film
-  --------- --------------------
-  F01       Chhaava
-  F02       Sky Force
-  F03       Sikandar
-  F04       Jaat
-  F05       Kesari Chapter 2
-  F06       Housefull 5
-  F07       Sitaare Zameen Par
-  F08       Saiyaara
+The study combines structured box-office records, semi-structured YouTube API responses and unstructured audience comments to understand how trailer engagement and audience sentiment compare with opening three-day India net collections.
 
-## Project workflow
+### Research Question
 
-1.  **Collect source data**
-    -   Box-office day-wise figures and source URLs were compiled into a
-        raw CSV.
-    -   YouTube trailer metadata and comment-thread data were collected
-        using YouTube Data API v3 and retained as raw JSON responses.
-    -   The IMDb Large Movie Review Dataset (IMDb 50K) was downloaded as
-        a separate, labelled practice corpus.
-2.  **Clean and validate**
-    -   Box-office currency strings were converted into numeric values
-        in ₹ crore.
-    -   Release dates were parsed into date values.
-    -   YouTube API JSON responses were flattened into analysis-ready
-        CSV/JSON files.
-    -   Empty/duplicate comment records were removed.
-    -   The spreadsheet cleaning operation was repeated in pandas and
-        compared. All eight film records' day-wise values and three-day
-        totals matched between the Excel and pandas outputs.
-3.  **Analyse text**
-    -   VADER was used to classify the sampled YouTube comments as
-        positive, neutral or negative.
-    -   PySpark was used to process the 50,000-row IMDb practice corpus
-        and produce review-length and term-frequency summaries.
-    -   **The IMDb practice reviews are not reviews of the eight
-        selected films. They are kept separate and are not joined to the
-        film dataset.**
-4.  **Store and query**
-    -   MySQL stores three linked tables: `films`, `trailers` and
-        `youtube_comments`.
-    -   The relationships use `film_id`, `video_id` and `comment_id`
-        primary/foreign keys.
-    -   SQL queries use sorting, joins and grouped aggregations to
-        compare box-office, trailer engagement and comment sentiment.
-5.  **Present findings**
-    -   Film-level summaries and charts compare opening collections,
-        current trailer views, engagement rates and comment sentiment.
-    -   The report documents the methodology, source register, 3 Vs,
-        cleaning log, findings, limitations and recommendations.
+> Is current YouTube trailer engagement associated with the opening three-day India net collection of eight selected 2025 films, and what additional context is provided by sampled YouTube comment sentiment?
 
-## Key data volumes
+The objective is to provide a data-backed perspective that could support distribution and promotional decisions.
 
-  Dataset                                           Records
-  ---------------------------------------- ----------------
-  Box-office dataset                                8 films
-  YouTube trailer metadata                       8 trailers
-  YouTube comments before cleaning                    7,750
-  YouTube comments after cleaning/import              7,749
-  IMDb practice review corpus                50,000 reviews
+**Important:** YouTube engagement figures in this project are cumulative snapshots collected after release. They are not historical trailer-week measurements, so the analysis does not claim to predict opening collections or establish causation.
 
-The YouTube comment sample was collected using relevance ordering. It is
-therefore not a random or representative sample of all viewers or all
-comments.
+---
 
-## Repository structure
+## 2. Data Sources
 
-The project uses the following logical structure. Some generated outputs
-may be added as the project progresses.
+The project integrates three primary data sources.
 
-``` text
+| Source | Data collected | Format | Purpose |
+|---|---|---|---|
+| Sacnilk box-office tracker pages | Daily India net collections | HTML / CSV | Opening three-day collections |
+| YouTube Data API v3 | Trailer metadata, views, likes and comments | JSON | Engagement and audience sentiment |
+| IMDb Large Movie Review Dataset | 50,000 labelled movie reviews | Text | PySpark text-processing exercise |
+
+### Dataset Summary
+
+- 8 selected films
+- 8 YouTube trailer records
+- 7,750 YouTube comment records before cleaning
+- 7,749 cleaned YouTube comments
+- 50,000 IMDb practice reviews processed separately
+
+The IMDb dataset is used as a separate large-text practice corpus. It is not joined with the eight-film dataset and is not treated as reviews of the selected films.
+
+---
+
+## 3. Technology Stack
+
+| Technology | Application |
+|---|---|
+| Python | Data collection and processing |
+| Pandas | Data cleaning, transformation and integration |
+| Requests | HTTP requests and data acquisition |
+| YouTube Data API v3 | Trailer and comment collection |
+| VADER Sentiment | Comment sentiment classification |
+| PySpark | Large-scale IMDb text processing |
+| MySQL | Relational database and SQL analysis |
+| MySQL Workbench | Database modelling and query execution |
+| Excel | Independent validation of box-office calculations |
+
+---
+
+## 4. Project Architecture
+
+The project follows a multi-stage data pipeline:
+
+```text
+       DATA COLLECTION
+              |
+      +-------+--------+
+      |       |        |
+   Box Office YouTube  IMDb
+      |       |        |
+      CSV     JSON    Text
+      |       |        |
+      +-------+--------+
+              |
+       DATA CLEANING
+              |
+       +------+------+
+       |             |
+    Pandas         PySpark
+       |             |
+       |       IMDb Practice
+       |         Analysis
+       |
+   CLEANED DATA
+       |
+   INTEGRATION
+       |
+   MySQL Database
+       |
+   SQL Analysis
+       |
+   Findings and Charts
+       |
+   Final Report
+```
+
+### Processing Stages
+
+1. **Collection:** Acquire box-office data, YouTube trailer metadata and comments, and the IMDb practice corpus.
+2. **Cleaning:** Standardise film identifiers, parse dates, convert box-office values into numeric formats and remove unusable comment records.
+3. **Text analysis:** Apply VADER sentiment classification to YouTube comments and use PySpark for the separate IMDb review-processing task.
+4. **Integration:** Combine the cleaned datasets using consistent identifiers.
+5. **Database modelling:** Store the integrated information in MySQL using relational tables and foreign-key relationships.
+6. **Analysis:** Execute SQL queries and generate summary datasets for interpretation and visualisation.
+
+---
+
+## 5. Repository Structure
+
+```text
 Release_Day_Radar/
-├── README.md
-├── requirements.txt
-├── scripts/
-│   ├── 01_clean_boxoffice.py
-│   ├── download_imdb.py
-│   ├── collect_youtube.py
-│   ├── 03_imdb_pyspark.py
-│   ├── 04_youtube_analysis.py
-│   ├── 07_import_comments_mysql.py
-│   └── 08_import_trailers_mysql.py
+│
 ├── data/
 │   ├── raw/
+│   │   └── boxoffice_raw.csv
+│   │
 │   ├── clean/
-│   ├── mysql_import/
+│   │   ├── boxoffice_clean.csv
+│   │   ├── boxoffice_clean.json
+│   │   ├── boxoffice_excel_cleaned.xlsx
+│   │   ├── cleaning_log.csv
+│   │   ├── film_master_dataset.csv
+│   │   ├── youtube_comments.csv
+│   │   ├── youtube_comments.json
+│   │   ├── youtube_comments_analysed.csv
+│   │   └── youtube_trailers.csv
+│   │
 │   └── summaries/
+│       ├── imdb_review_length_summary.csv
+│       ├── imdb_sentiment_summary.csv
+│       ├── imdb_top_words.csv
+│       ├── youtube_collection_summary.csv
+│       ├── youtube_sentiment_by_film.csv
+│       └── youtube_sentiment_distribution.csv
+│
+├── documentation/
+│   ├── release_day_radar.mwb
+│   └── release_day_radar_erd.png
+│
+├── scripts/
+│   ├── 01_clean_boxoffice.py
+│   ├── 03_imdb_pyspark.py
+│   ├── 04_youtube_analysis.py
+│   ├── 05_integrate_data.py
+│   ├── 06_prepare_mysql_data.py
+│   ├── 07_import_comments_mysql.py
+│   ├── 08_import_trailers_mysql.py
+│   ├── collect_boxoffice.py
+│   ├── collect_youtube.py
+│   └── download_imdb.py
+│
 ├── sql/
 │   └── release_day_radar_queries.sql
-├── documentation/
-│   ├── source_register
-│   ├── cleaning_log
-│   └── report_and_evidence
+│
+├── requirements.txt
+├── README.md
 └── .gitignore
 ```
 
-The exact filenames in your local folder should be checked before
-committing. Keep the SQL script, source register, cleaning log and final
-report in the repository even if your local folder names differ.
+**Note:** Large raw datasets, API response dumps, virtual environments and intermediate files are excluded from version control. The instructions below explain how to obtain the external datasets required for the relevant processing stages.
 
-## Requirements
+---
 
--   Python 3.11 (the project was run in a Python 3.11 virtual
-    environment)
--   Java 17 for the local PySpark run
--   MySQL Server 8.x and MySQL Workbench
--   Python packages listed in `requirements.txt`
--   A YouTube Data API v3 key for re-running YouTube collection
+## 6. Database Design
 
-## Setup
+The MySQL database uses three primary relational tables:
 
-Open PowerShell in the project directory:
+| Table | Primary Key | Relationship / Purpose |
+|---|---|---|
+| `films` | `film_id` | Film details and opening three-day collections |
+| `trailers` | `video_id` | Trailer metadata and engagement metrics; linked to `films` |
+| `youtube_comments` | `comment_id` | Comment text, timestamps and sentiment; linked to `trailers` and `films` |
 
-``` powershell
-cd C:\Users\LENOVO\DST\Release_Day_Radar
+The entity-relationship diagram is available at:
+
+`documentation/release_day_radar_erd.png`
+
+The editable MySQL Workbench model is available at:
+
+`documentation/release_day_radar.mwb`
+
+### SQL Analysis
+
+The SQL script includes five analyses:
+
+1. Ranking films by opening three-day collections.
+2. Joining films and trailers to compare views, likes and views per day.
+3. Grouping YouTube comments by film and sentiment.
+4. Combining box-office and trailer engagement measures.
+5. Calculating positive-comment percentages by film.
+
+SQL queries are available in `sql/release_day_radar_queries.sql`.
+
+---
+
+## 7. Installation and Setup
+
+### Prerequisites
+
+Install the following before running the project:
+
+- Python 3.11
+- MySQL Server and MySQL Workbench
+- Java runtime compatible with the installed PySpark version
+- Git
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/rohitiyer1234/Release_Day_Radar.git
+
+cd Release_Day_Radar
 ```
 
-Create and activate a virtual environment:
+### Step 2: Create a Virtual Environment
 
-``` powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+```bash
+python -m venv .venv
 ```
 
-Install Python dependencies:
+Activate it on Windows:
 
-``` powershell
-python -m pip install --upgrade pip
+```bash
+.venv\Scripts\activate
+```
+
+### Step 3: Install Dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-If the requirements file does not yet list all packages used by the
-scripts, install the missing packages:
+### Step 4: Configure API Credentials
 
-``` powershell
-pip install pandas requests google-api-python-client pyspark mysql-connector-python vaderSentiment openpyxl
+The YouTube collection scripts require a valid YouTube Data API v3 key.
+
+Create an API key through the Google Cloud Console and configure it as an environment variable.
+
+For Windows Command Prompt:
+
+```cmd
+set YOUTUBE_API_KEY=your_api_key_here
 ```
 
-Set Java for the current PowerShell session (adjust the path if your JDK
-is installed elsewhere):
+For PowerShell:
 
-``` powershell
-$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot"
-$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+```powershell
+$env:YOUTUBE_API_KEY="your_api_key_here"
 ```
 
-Set the YouTube API key without writing it into source code:
+For Git Bash:
 
-``` powershell
-$env:YOUTUBE_API_KEY = Read-Host "Enter your YouTube API key"
+```bash
+export YOUTUBE_API_KEY="your_api_key_here"
 ```
 
-Do not commit the API key, passwords, `.env` files containing secrets,
-or terminal screenshots that expose credentials. Restrict the key to
-YouTube Data API v3 in Google Cloud Console.
+Do not hardcode API keys, database passwords or other credentials in the source files. Never commit them to GitHub.
 
-## Running the pipeline
+### Step 5: Configure MySQL
 
-Run the scripts from the project root. The sequence below reflects the
-project workflow; skip collection/download steps if the corresponding
-raw files are already present.
+Install and start MySQL Server, create the project database and configure the connection details expected by the database import scripts.
 
-``` powershell
-# 1. Clean the box-office source file
+Update local database credentials in your environment or local configuration as required. Do not commit private credentials.
+
+---
+
+## 8. Data Acquisition and Execution
+
+Run the scripts from the project root directory.
+
+### Stage 1: Collect Box-Office Data
+
+```bash
+python scripts/collect_boxoffice.py
+```
+
+This script collects or prepares the box-office source data for the selected films.
+
+### Stage 2: Clean Box-Office Data
+
+```bash
 python scripts/01_clean_boxoffice.py
-
-# 2. Download the IMDb 50K practice corpus (only if not already downloaded)
-python scripts/download_imdb.py
-
-# 3. Collect YouTube trailer and comment data (requires YOUTUBE_API_KEY)
-python scripts/collect_youtube.py
-
-# 4. Run the separate IMDb large-text PySpark analysis
-python scripts/03_imdb_pyspark.py
-
-# 5. Clean and analyse the film-specific YouTube comments
-python scripts/04_youtube_analysis.py
-
-# 6. Import trailer metadata and comments into MySQL
-python scripts/08_import_trailers_mysql.py
-python scripts/07_import_comments_mysql.py
 ```
 
-The MySQL import scripts prompt for the MySQL password. Create/select
-the `release_day_radar` database and run the table-creation SQL before
-importing data. Import parent records (`films`, then `trailers`) before
-child records (`youtube_comments`) so the foreign-key constraints can be
-satisfied.
+This performs data cleaning, numeric conversion and preparation of the box-office dataset.
 
-**Note:** Some script filenames and output paths may have changed during
-development. Check the `scripts/` directory and use the exact filenames
-present in the final repository.
+### Stage 3: Download the IMDb Practice Dataset
 
-## Database design
+```bash
+python scripts/download_imdb.py
+```
 
-The MySQL database contains three related tables:
+The IMDb Large Movie Review Dataset can also be obtained from:
 
--   **`films`** --- one row per film; primary key: `film_id`.
--   **`trailers`** --- one row per trailer; primary key: `video_id`;
-    `film_id` references `films.film_id`.
--   **`youtube_comments`** --- one row per comment; primary key:
-    `comment_id`; `video_id` references `trailers.video_id` and
-    `film_id` references `films.film_id`.
+https://ai.stanford.edu/~amaas/data/sentiment/
 
-The SQL analysis includes: - Opening three-day collections ranked by
-film. - A `films`--`trailers` join to compare views, likes and views per
-day. - A `films`--`youtube_comments` join with sentiment grouping. - A
-combined comparison of box-office and trailer engagement. -
-Positive-comment percentages grouped by film.
+Extract the downloaded corpus into the expected `data/raw/` location before running the PySpark script.
 
-## Main outputs
+### Stage 4: Run PySpark Analysis
 
-The project generates or uses the following outputs (the exact set
-depends on which scripts have been run):
+```bash
+python scripts/03_imdb_pyspark.py
+```
 
--   `data/clean/boxoffice_clean.csv` and `boxoffice_clean.json`
--   `data/clean/cleaning_log.csv`
--   `data/clean/youtube_trailers.csv`
--   `data/clean/youtube_comments.csv` and `youtube_comments.json`
--   `data/clean/imdb_reviews_clean.csv`
--   `data/summaries/youtube_collection_summary.csv`
--   `data/summaries/imdb_sentiment_summary.csv`
--   `data/summaries/imdb_top_words.csv`
--   `data/summaries/imdb_review_length_summary.csv`
--   Film-wise YouTube comment sentiment summaries
--   MySQL schema, SQL query file and EER diagram
--   Final report and selected query-result evidence
+This processes the 50,000 IMDb practice reviews and generates review-length and word-frequency summaries.
 
-## Interpretation and limitations
+### Stage 5: Collect YouTube Data
 
-1.  The analysis includes only eight films; the sample is too small for
-    broad generalisation or reliable predictive modelling.
-2.  YouTube counts are cumulative point-in-time values retrieved after
-    release, while box-office values refer to the opening three days.
-    The time windows do not match.
-3.  The comment sample was collected using relevance ordering, not
-    random sampling. It may overrepresent highly visible or popular
-    comments.
-4.  VADER is lexicon-based and primarily designed for English
-    social-media text. Hindi, transliterated Hindi, mixed-language text,
-    sarcasm, slang and context can be misclassified.
-5.  YouTube commenters are self-selected and are not representative of
-    all viewers or ticket buyers.
-6.  Box-office trackers may report different daily values or totals.
-    Source URLs and cross-check notes are retained in the raw source
-    dataset.
-7.  Lifetime-average views per day (`views_per_day`) are calculated as
-    current cumulative views divided by video age. This is not a
-    historical daily growth series.
-8.  The IMDb 50K corpus is a general practice dataset from many films.
-    Its sentiment results must not be attributed to the eight selected
-    films.
+Ensure that the YouTube API key is configured, then run:
 
-## Data provenance and references
+```bash
+python scripts/collect_youtube.py
+```
 
--   Box-office source URLs and cross-check notes are stored in
-    `data/raw/boxoffice_raw.csv`.
--   YouTube API documentation:
-    <https://developers.google.com/youtube/v3/docs>
--   IMDb Large Movie Review Dataset:
-    <https://ai.stanford.edu/~amaas/data/sentiment/>
--   VADER paper: Hutto, C. J. and Gilbert, E. (2014), *VADER: A
-    Parsimonious Rule-based Model for Sentiment Analysis of Social Media
-    Text*, Proceedings of ICWSM.
+This retrieves trailer metadata and comment-thread data through YouTube Data API v3.
 
-Refer to the report's source register for access dates, collection
-methods and source-specific notes.
+### Stage 6: Analyse YouTube Comments
 
-## Team and AI disclosure
+```bash
+python scripts/04_youtube_analysis.py
+```
 
-Add the actual team-member names, roles and contribution percentages
-before submission.
+This cleans and analyses the collected YouTube comments using VADER sentiment classification.
 
-Suggested AI-use disclosure (edit to match actual use):
+### Stage 7: Integrate Datasets
 
-> Generative AI tools were used to explain technical errors and
-> concepts, assist with organising documentation and review report
-> wording. The project team executed the data collection, cleaning,
-> database, analysis and validation workflows and reviewed the generated
-> outputs.
+```bash
+python scripts/05_integrate_data.py
+```
 
-## Reproducibility and submission checklist
+This combines the cleaned datasets into film-level analysis outputs.
 
--   [ ] Confirm the scripts listed above match the files in `scripts/`.
--   [ ] Confirm `requirements.txt` includes the dependencies used.
--   [ ] Include the SQL schema and query script.
--   [ ] Include the source register and cleaning log.
--   [ ] Include the ER diagram and final report.
--   [ ] Include representative charts and SQL result screenshots.
--   [ ] Add team names and contribution percentages.
--   [ ] Remove API keys, passwords, `.venv`, caches and temporary files
-    before pushing.
--   [ ] Do not claim that IMDb reviews belong to the eight selected
-    films.
+### Stage 8: Prepare and Import MySQL Data
+
+```bash
+python scripts/06_prepare_mysql_data.py
+python scripts/07_import_comments_mysql.py
+python scripts/08_import_trailers_mysql.py
+```
+
+Run the SQL queries from:
+
+`sql/release_day_radar_queries.sql`
+
+using MySQL Workbench after the database and required tables have been prepared.
+
+**Execution Note:** Scripts may depend on the expected input files, database configuration and API credentials. Run the stages in order and verify the generated files before proceeding to the next stage.
+
+---
+
+## 9. Key Findings
+
+The analysis produced the following observations:
+
+- **Opening collections:** Chhaava recorded the highest opening three-day India net collection in the selected sample at ₹116.50 crore.
+- **Trailer engagement:** Sitaare Zameen Par and Saiyaara recorded the highest current cumulative trailer views.
+- **Comment sentiment:** Housefull 5 had the highest positive share among sampled YouTube comments at 85.68%, followed by Saiyaara at 80.64%.
+- **Engagement normalisation:** Lifetime-average views per day provided additional context when comparing trailers of different ages.
+
+These are descriptive findings from the available snapshot data. They should not be interpreted as proof that online engagement predicts or causes box-office performance.
+
+---
+
+## 10. Limitations
+
+- The study covers only eight selected films.
+- YouTube metrics are cumulative post-release snapshots, not historical trailer-week measurements.
+- YouTube comments were collected using relevance ordering and may not represent all viewers.
+- VADER may misclassify Hindi, transliterated Hindi, mixed-language comments, sarcasm and slang.
+- Online engagement can be affected by paid promotion, fan mobilisation, bots and moderation.
+- The IMDb 50K corpus is a separate practice dataset and does not represent reviews of the selected films.
+- Continuous or hourly data collection was not performed, so buzz acceleration and comments-per-hour cannot be estimated.
+
+---
+
+## 11. Team Members and Contributions
+
+The project was completed collaboratively by the following four team members.
+
+| Team Member | USN | Work Carried Out |
+|---|---|---|
+| [Member 1 Name] | [USN] | Box-office data collection, data cleaning, preprocessing and Excel validation. |
+| [Member 2 Name] | [USN] | YouTube Data API integration, trailer metadata collection and YouTube comment extraction. |
+| [Member 3 Name] | [USN] | YouTube comment sentiment analysis, PySpark processing of the IMDb dataset and data integration. |
+| [Member 4 Name] | [USN] | MySQL database design, ER diagram, SQL queries, analysis and project documentation. |
+
+All team members participated in project discussions, validation of results and preparation of the final submission.
+
+---
+
+## 12. References
+
+1. Sacnilk – Box-office tracker pages for the selected films.
+2. Google Developers – YouTube Data API v3 documentation: https://developers.google.com/youtube/v3/docs
+3. Maas et al. (2011) – *Learning Word Vectors for Sentiment Analysis*. IMDb Large Movie Review Dataset: https://ai.stanford.edu/~amaas/data/sentiment/
+4. Hutto and Gilbert (2014) – *VADER: A Parsimonious Rule-based Model for Sentiment Analysis of Social Media Text*.
+
+---
+
+## 13. Repository
+
+**GitHub:** https://github.com/rohitiyer1234/Release_Day_Radar
+
+---
+
+*Release Day Radar — Turning fragmented audience signals into actionable data insights.*
